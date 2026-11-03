@@ -17,7 +17,16 @@ This board is everything you need to build a high functioning CNC machine.
 * Input voltage up to 48V which allow to power CNC controller directly from power supply for NEMA23/24 stepper motors
 * UART for control CNC machine with another controller(SmartPendant recommended)
 
-**Note:** [Devtronic CNC Controller V1](CNC-Controller-V1/README.md) is obsolette. 
+**Note:** [Devtronic CNC Controller V1](CNC-Controller-V1/README.md) is obsolete.
+
+## Repository contents
+
+| Folder | Content |
+|---|---|
+| [PCB](PCB) | Gerber files, BOM and Pick&Place files to order the V2 boards |
+| [3D_Print](3D_Print) | Case for the V2 controller with optional DIN rail mount: OpenSCAD source and ready to print STL files |
+| [Media](Media) | Photos, pinout and schematic images used in this README |
+| [CNC-Controller-V1](CNC-Controller-V1/README.md) | Documentation for the obsolete V1 controller |
 
 ## Firmware
 
@@ -83,6 +92,10 @@ Optocouplers used on all inputs. Voltage used to light up LED inside optocoupler
 Because of schematic, only **NPN sensors is recommended**. Sensors can have internal pull-up resistor.
 If mechanical switch used as endstop it should connect input terminal to GND, not to +V.
 
+On MCU side optocoupler outputs pulled up to +3.3V: 10k for limit, probe, door and button inputs, 1k for encoder inputs (ENC_A, ENC_B, ENC_Z) to get faster signal edges.
+
+**Note:** encoder input isn't tested yet.
+
 ## Configuration
 
 ![Image](Media/Devtronic_Controller_3.png "Devtronic CNC Controller")
@@ -129,3 +142,35 @@ Most users don't need to touch this jumpers. If you plan to build and debug firm
 ![Image](Media/GRBL_Controller.png "Devtronic CNC Controller")
 ![Image](Media/GRBL_Contrller_Inputs.png "Devtronic CNC Controller")
 ![Image](Media/GRBL_Controller_Extension.png "Devtronic CNC Controller")
+
+## PCB
+
+Files to manufacture the controller are in the [PCB](PCB) folder. They were exported from EasyEDA and can be uploaded directly to JLCPCB or another PCB manufacturer. Part numbers in the BOM are LCSC part numbers.
+
+* [CNC_Controller_V2_Gerber.zip](PCB/CNC_Controller_V2_Gerber.zip): Gerber files for the main board
+* [CNC_Controller_V2_Extension_Gerber.zip](PCB/CNC_Controller_V2_Extension_Gerber.zip): Gerber files for the extension board (top row of terminals)
+* [CNC_Controller_V2_BOM.csv](PCB/CNC_Controller_V2_BOM.csv): Bill of Materials for the main board
+* [CNC_Controller_V2_PickAndPlace.csv](PCB/CNC_Controller_V2_PickAndPlace.csv): component placement file for PCB assembly
+
+BlackPill F411 (WeAct V3.1) module isn't part of the BOM and should be bought separately.
+
+## Case
+
+3D printable case is in the [3D_Print](3D_Print) folder. It consists of three parts:
+
+* [CNC_Controller_V2_Case_Bottom.stl](3D_Print/CNC_Controller_V2_Case_Bottom.stl): tray the board drops into
+* [CNC_Controller_V2_Case_Top.stl](3D_Print/CNC_Controller_V2_Case_Top.stl): lid with light pipes for the power LEDs and BlackPill LEDs, push buttons for NRST and BOOT0 and an opening for the USB-C connector
+* [CNC_Controller_V2_Case_DIN_Mount.stl](3D_Print/CNC_Controller_V2_Case_DIN_Mount.stl): optional clip for TS35 DIN rail, printed in place with a built-in spring
+
+Outside dimensions of the assembled case: **122.8** mm x **70** mm x **24.6** mm. Both rows of screw terminals stay accessible with the lid on.
+
+All parts are already in print orientation. PETG is recommended, especially for the DIN mount, because the spring of the clip bends more than PLA can reliably handle.
+
+Hardware:
+
+* 4 x M3 countersunk screws (M3x10 recommended): inserted from underneath, through the bottom, the board mounting holes and into the lid posts
+* 2 x M3x6 countersunk screws: only for the DIN mount, inserted from inside the case through the back wall into the mount plate
+
+Assembly order: if DIN mount is used, screw it to the empty bottom part first, then put the board in, then the lid. Lid's inner back wall covers DIN mount screw heads.
+
+[CNC_Controller_V2_Case.scad](3D_Print/CNC_Controller_V2_Case.scad) is the OpenSCAD source of all three parts. Select a part with the `part` parameter (`assembly`, `bottom`, `top`, `din_mount`) in the OpenSCAD Customizer. Wall thickness, clearances, screw holes and other dimensions can be adjusted there too, for example to use heat-set inserts instead of screwing directly into plastic.
