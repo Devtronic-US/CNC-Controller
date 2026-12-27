@@ -1,21 +1,25 @@
 # Devtronic CNC Controller
 
-Why one more controller needed? All controllers has connectors all over the PCB. As result, to make accurate wiring it require a lot of space. If we look on stepper motor drivers, all of them has connectors only on one side which allow to stack them as "sandwich". Why not design CNC controller like that? It exactly what Devtronic CNC Controller is:
+A compact 5 axis **grblHAL** controller with all connectors in two rows along one edge, so it stacks next to your stepper drivers and keeps the wiring short and neat.
+
+**[Buy assembled (US)](https://devtronic.square.site/)** · **[Matching pendant: SmartPendant](https://github.com/nickshl/SmartPendant)** · **[Video](https://youtu.be/ymp-Gi2CQ_w)** · **[Support the project](#support)**
+
+Why one more controller? Most controllers have connectors all over the PCB, so neat wiring takes a lot of space. Stepper motor drivers have connectors on one side only, which lets you stack them like a "sandwich". Why not design a CNC controller like that? That is exactly what the Devtronic CNC Controller is:
 
 ![Image](Media/Devtronic_Controller_1.png "Devtronic CNC Controller V2")
 
 This board is everything you need to build a high functioning CNC machine.
 
-**Store:** https://devtronic.square.site/
+[![CNC controller for grblHAL - second version!](https://img.youtube.com/vi/ymp-Gi2CQ_w/0.jpg)](https://youtu.be/ymp-Gi2CQ_w)
 
 ## The key features of the Devtronic CNC controller
 
 * Support [grblHAL](https://github.com/grblHAL)
-* 5 Axis of step/direction motor control: 5V, external stepper driver required(closed-loop recommended)
+* 5 axes of step/direction motor control: 5V, external stepper driver required(closed-loop recommended)
 * Optocouplers used on all inputs
-* Onboard 32KB FRAM to store setting
-* Input voltage up to 48V which allow to power CNC controller directly from power supply for NEMA23/24 stepper motors
-* UART for control CNC machine with another controller(SmartPendant recommended)
+* Onboard 32KB FRAM to store settings
+* Input voltage up to 48V, which allows powering CNC controller directly from power supply for NEMA23/24 stepper motors
+* UART to control the CNC machine from another device ([SmartPendant](https://github.com/nickshl/SmartPendant) recommended)
 
 **Note:** [Devtronic CNC Controller V1](CNC-Controller-V1/README.md) is obsolete.
 
@@ -87,7 +91,7 @@ Approx. 4-3/4" x 2-5/8" x 1"
 
 ## Inputs
 
-Optocouplers used on all inputs. Voltage used to light up LED inside optocouplers depends on output voltage configuration. If +12V is selected, optocouples will be connected to +12V and current trough LED will be about 20mA. In case of 5V current will be about 7 mA.
+Optocouplers are used on all inputs. The voltage that lights up the LED inside the optocouplers depends on the output voltage configuration. If +12V is selected, optocouplers will be connected to +12V and current through the LED will be about 20mA. In case of 5V current will be about 7 mA.
 
 Because of schematic, only **NPN sensors is recommended**. Sensors can have internal pull-up resistor.
 If mechanical switch used as endstop it should connect input terminal to GND, not to +V.
@@ -100,18 +104,18 @@ On MCU side optocoupler outputs pulled up to +3.3V: 10k for limit, probe, door a
 
 ![Image](Media/Devtronic_Controller_3.png "Devtronic CNC Controller")
 
-There three configuration blocks of jumpers.
+There are three configuration blocks of jumpers.
 
 ### Power control
 
-This controller can be powered by two ways:
+This controller can be powered in two ways:
 
 1. +7-12V applied to PWR connector: Spindle analog control(0-10V) will work only if +12V applied.
 2. +12-48V applied to PWR connector: Input voltage reduced to +12V via integrated DC-DC Step-Down converter.
 
-**Note:** when USB cable connected to controller, it powers BlackPill only, it is possible to communicate with controller from PC, but any functions requaired more than +3.3V will be unavailable.
+**Note:** when USB cable connected to controller, it powers BlackPill only, it is possible to communicate with controller from PC, but any functions that require more than +3.3V will be unavailable.
 
-There two jumpers to control power:
+There are two jumpers to control power:
 
 * **VIN**: input voltage selector, two jumpers, should be switched as pair. PWR for input voltage +7-12V and REG for input voltage +12-48V. One jumper does actual selection, another jumper disconnects power from DC-DC converter in case if PWR used directly. Default is REG.
 * **VOUT**: output voltage selector. Output voltage applied to all screw terminal marked as +V and optocouplers. It may be +12V voltage or +5V from linear regulator. UART connector always has +5V regardless of this jumper position. Default is +5V.
@@ -130,12 +134,12 @@ Some outputs can be configured between Push-Pull(PP) or Open Collector(OC):
 * **SPINDLE PWM**: spindle PWM signal, default is PP.
 * **SPINDLE SPD**: spindle speed control method. Can be set between PWM or 0-10V. Default is 0-10V.
  
-Push-Pull mean that output pin will have either GND(inactive) or +5V(active) generated by buffer IC. This option sutible for external controllers.
-Open Collector mean that output pin will gave either Hi-Z state(inactive) or GND(active) via darlington array IC. This option suitable for relays.
+Push-Pull means that the output pin will have either GND(inactive) or +5V(active) generated by buffer IC. This option is suitable for external controllers.
+Open Collector means that the output pin will have either Hi-Z state(inactive) or GND(active) via darlington array IC. This option suitable for relays.
 
 ### 5th Axis/Debug control
 
-Most users don't need to touch this jumpers. If you plan to build and debug firmware yourself, then you need Serial Wire Debugger(SWD). In this case flip those jumpers into SWD position to pass SWCLK and SWDIO signals directly to BD+ and BS+. Then you can connect debug probe to those terminals. Connect debug probe GND signal to BD- or BS-.
+Most users don't need to touch these jumpers. If you plan to build and debug firmware yourself, then you need Serial Wire Debugger(SWD). In this case flip those jumpers into SWD position to pass SWCLK and SWDIO signals directly to BD+ and BS+. Then you can connect debug probe to those terminals. Connect debug probe GND signal to BD- or BS-.
 
 ## Schematic
 
@@ -174,3 +178,17 @@ Hardware:
 Assembly order: if DIN mount is used, screw it to the empty bottom part first, then put the board in, then the lid. Lid's inner back wall covers DIN mount screw heads.
 
 [CNC_Controller_V2_Case.scad](3D_Print/CNC_Controller_V2_Case.scad) is the OpenSCAD source of all three parts. Select a part with the `part` parameter (`assembly`, `bottom`, `top`, `din_mount`) in the OpenSCAD Customizer. Wall thickness, clearances, screw holes and other dimensions can be adjusted there too, for example to use heat-set inserts instead of screwing directly into plastic.
+
+## Support
+
+The Devtronic CNC Controller hardware files are free for personal use. If you like what I do and want to support my effort, you can do it using these links:
+
+* [GitHub Sponsors](https://github.com/sponsors/nickshl)
+* [Buy Me a Coffee](https://www.buymeacoffee.com/nickshl)
+* [PayPal](https://paypal.me/nickshl)
+
+## License
+
+The hardware files in this repository are licensed under **[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)**, see [LICENSE](LICENSE). You are welcome to build a controller for yourself, change the design and share your changes under the same license, but not to sell boards or controllers made from these files. grblHAL firmware has its own license, see [grblHAL](https://github.com/grblHAL).
+
+Want to manufacture the controller for sale? Contact me through the contact form in the [store](https://devtronic.square.site/).
