@@ -14,14 +14,23 @@
 //          plate.  Fit the DIN mount to the empty bottom first, then the
 //          board; the lid's inner back wall covers the screw heads.
 //
+//  Plugs:  TPU plugs for the two jumper windows (middle block and +V), flush
+//          with the lid, held by friction.
+//
 //  Coordinates (assembled): X = board length, Y = board width (terminals
 //  at -Y, back wall at +Y), Z = up from the bottom of the case.  The board
 //  centre is at X = Y = 0.  Each part is output in its print orientation.
 // =====================================================================
 
 /* [Part] */
-// Which part to output. "assembly" = all three in place, for checking only.
-part = "assembly"; // [assembly, bottom, top, din_mount]
+// Which part to output. "assembly" = all of them in place, for checking only.
+part = "assembly"; // [assembly, bottom, top, din_mount, plug_middle, plug_v]
+
+/* [Board version] */
+// CNC Controller board version. From 2.4 the board is 0.5 mm wider on the
+// screw-terminal side; only the bottom part changes (its front wall moves
+// out). All other dimensions are those of the 2.0 board.
+VERSION = 2.4; // [2.0, 2.4]
 
 /* [Board] */
 pcb_length = 120;
@@ -126,6 +135,9 @@ top_pcb_x_end = 31.6;
 top_pcb_front_y = -25.2;
 // Clearance around it
 top_pcb_clearance = 0.3;
+// Y of its back edge (estimated from the header position: measure yours).
+// The jumper chimney's side walls stop above the top PCB in front of this.
+top_pcb_back_y = -11.8;
 
 /* [Buttons] */
 // Flexure buttons in the lid over NRST and BOOT0
@@ -137,8 +149,8 @@ button_slot = 0.6;
 // Stem under the tongue tip, and the gap above the plunger
 button_stem_d = 2.4;
 button_gap = 0.2;
-// Engraved label depth on the lid (0 = none)
-button_label_depth = 0.4;
+// Engraved R / B label depth on the lid (0 = none; try 0.4)
+button_label_depth = 0;
 
 /* [LED light pipes] */
 // A tube from the lid down to each status LED holds a light guide (a piece of
@@ -151,6 +163,9 @@ board_leds = [[-45.0, 5.3], [-40.7, 5.3], [-36.4, 5.3], [-32.0, 5.3]];
 bp_leds = [[41.76, 15.34], [41.76, 5.46]];
 // Bore for the light guide (2.0 for 1.75 mm filament)
 led_bore_d = 2.0;
+// Skin left over the bores at the lid's top face (one 0.2 mm first layer keeps
+// the surface clean; open it with a 2 mm drill). 0 = open through.
+led_skin = 0.2;
 // Join the main board's tubes into one block (stiffer, prints cleaner and
 // blocks light better than separate tubes with thin gaps between them)
 board_led_block = true;
@@ -161,6 +176,76 @@ board_led_gap = 1.5;
 // Tube's lower end above the BlackPill's top face (clears the KEY button frame
 // and the crystal next to its LEDs, 1.71 mm tall)
 bp_led_gap = 2.0;
+
+/* [Jumper windows] */
+// Chimneys through the lid to the jumpers that may be changed in use: the
+// middle block (open over the block and its silkscreen labels) and the +V
+// selector (a finger well as long as the pin column: over the red INPUT TO
+// +12V jumpers it has a floor with the jumper's edge, on the other side it
+// is open down to the board and shows the +12V / +5V silkscreen).
+// The SWD/5th-axis and INPUT TO +12V jumpers stay inside.
+// Window over the middle block
+jw_middle_window = true;
+// Window over the +V selector
+jw_v_window = true;
+// Chimney wall thickness
+jw_wall = 1.6;
+// Lower edge of the chimney walls above the board (clears SMD parts)
+jw_bottom_gap = 2.5;
+// Middle block window: X from, X to, front Y, back Y (board coordinates, from
+// the PCB). Its front wall fits in the 0.8 mm strip between the top PCB's
+// soldered header pins (row at Y -13.5, pads to -12.6) and the COOLANT /
+// SPINDLE silkscreen (from -11.6), so the pins are hidden and the labels show.
+jw_middle = [-22.6, 9.6, -11.8, 3.8];
+// Thickness of that front wall (0.8 = two lines with a 0.4 mm nozzle)
+jw_middle_front_wall = 0.8;
+// +V selector: X of its pin column and Y of the middle pin (+V)
+jw_v_pin = [-36.3, -2.1];
+// +V finger well, inside: [X from, X to, Y from, Y to] (Y = along the pins);
+// on the open side it takes in only the +12V / +5V silkscreen
+jw_v_well = [-42.3, -33.2, -6.3, 2.1];
+// Floor over the red jumpers' side: top face above the board, thickness, and
+// its edge's X distance from the +V pins (just clear of the jumper)
+jw_v_floor = [10.3, 1.2, 1.6];
+// Red INPUT TO +12V jumpers (standard, 8.5 mm above the board):
+// [X from, X to, Y from, Y to, top above the board], and the clearance the
+// well's walls keep from them
+jw_red = [-42.8, -37.6, -6.0, 1.8, 8.5];
+jw_red_clearance = 1.0;
+assert(jw_v_floor[0] - jw_v_floor[1] > jw_red[4] + 0.3,
+       "+V well floor sits on the red jumpers: raise jw_v_floor.");
+// Engraved labels left of the window, at the back and front pins, and their
+// depth (0 = none; try 0.4)
+jw_v_labels = ["+12V", "+5V"];
+jw_v_label_depth = 0;
+// Seat for a TPU plug flush with the lid's top face: the opening is wider by
+// the lip at the top, for this depth, then narrows to the window at 45 degrees
+// (a lip that prints without support): [straight depth, lip width].
+// The plug is then straight depth + lip width thick. Lip width 0 = no seat.
+jw_plug_seat = [1.0, 1.0];
+// Corner radius of the windows and plugs (the seat's is larger by the lip width)
+jw_corner_r = 1.5;
+// Minimum wall around the seat (1.6 = same as the chimney walls; at the middle
+// window's front it then also closes the gap to the rib)
+jw_seat_wall = 1.6;
+
+/* [Jumper plugs (TPU)] */
+// Gap around the plug's flush top, per side
+plug_gap = 0.25;
+// Skirt size against the window, per side: 0 = same size, + = tighter,
+// - = looser (too tight makes the top bow in)
+plug_grip = 0;
+// Chamfer on the top edge (room for the squashed first layer)
+plug_edge_chamfer = 0.3;
+// Skirt wall thickness
+plug_skirt_wall = 1.2;
+// Skirt length below the lip: [middle, +V] (the +V one must stay short, it
+// passes over the yellow jumper)
+plug_skirt = [4.0, 1.5];
+// Thickness of the plug's top
+plug_top = 2.4;
+// Notches in the two X ends to lift the plug out: [width, depth] (depth 0 = none)
+plug_notch = [6, 0.8];
 
 // Front wall above the board is removed except this much at each end [-X, +X]
 front_wall_keep = [1.3, 2.3];
@@ -330,6 +415,10 @@ case_in_x    = pcb_length / 2 + fit_clearance;       // inside half-length
 case_in_y    = pcb_width / 2 + fit_clearance;        // inside half-width
 case_out_x   = case_in_x + wall;
 case_out_y   = case_in_y + wall;                     // front outer face at -case_out_y
+// board version 2.4+: the board is this much wider at the front (terminal side)
+pcb_front_extra = VERSION >= 2.4 ? 0.5 : 0;
+bottom_in_y  = case_in_y + pcb_front_extra;          // bottom's front inner face at -bottom_in_y
+bottom_out_y = case_out_y + pcb_front_extra;         // bottom's front outer face at -bottom_out_y
 back_y       = case_out_y + back_wall;               // back outer face
 board_z      = wall + standoff;                      // underside of the board
 board_top    = board_z + pcb_thickness;
@@ -425,6 +514,9 @@ assert(!lid_rib || lid_rib_y + wall < upper_header_y - 0.5,
 function bp(xm, ym) = [blackpill_center_x + (bp_pin1_xy[1] - ym),
                        blackpill_pin1_y + (xm - bp_pin1_xy[0])];
 bp_top_z = board_top + blackpill_raise + blackpill_thickness;   // module top face
+// jumper window openings (inside of the chimneys): [X from, X to, Y from, Y to]
+jw_open_list = concat(jw_middle_window ? [[jw_middle[0], jw_middle[1], jw_middle[2], jw_middle[3]]] : [],
+                      jw_v_window ? [jw_v_well] : []);
 // light pipes: [x, y, z of the tube's lower end]
 led_pipe_list = concat([for (l = board_leds) [l.x, l.y, board_top + board_led_gap]],
                        [for (b = bp_leds) let (p = bp(b.x, b.y)) [p.x, p.y, bp_top_z + bp_led_gap]]);
@@ -750,20 +842,21 @@ module bottom()
         {
             difference()
             {
-                translate([-case_out_x, -case_out_y, 0])
-                    cube([2 * case_out_x, case_out_y + back_y, bottom_h]);
+                translate([-case_out_x, -bottom_out_y, 0])
+                    cube([2 * case_out_x, bottom_out_y + back_y, bottom_h]);
                 // pocket the board drops into
-                translate([-case_in_x, -case_in_y, board_z])
-                    cube([2 * case_in_x, 2 * case_in_y, bottom_h]);
-                // space under the board, inside the ledge
+                translate([-case_in_x, -bottom_in_y, board_z])
+                    cube([2 * case_in_x, bottom_in_y + case_in_y, bottom_h]);
+                // space under the board, inside the ledge (the ledge stays where
+                // the 2.0 board needs it, so a 2.0 board also fits the 2.4 bottom)
                 translate([-(pcb_length / 2 - ledge_width), -(pcb_width / 2 - ledge_width), wall])
                     cube([pcb_length - 2 * ledge_width, pcb_width - 2 * ledge_width, bottom_h]);
                 // front wall open above the board
-                translate([-pcb_length / 2 + front_wall_keep[0], -case_out_y - 1, board_top])
-                    cube([pcb_length - front_wall_keep[0] - front_wall_keep[1], case_out_y, bottom_h]);
+                translate([-pcb_length / 2 + front_wall_keep[0], -bottom_out_y - 1, board_top])
+                    cube([pcb_length - front_wall_keep[0] - front_wall_keep[1], bottom_out_y, bottom_h]);
                 // terminal zone: end walls removed here, replaced by the profile below
-                translate([-case_out_x - 1, -case_out_y - 1, board_top])
-                    cube([2 * case_out_x + 2, terminal_zone + 1, bottom_h]);
+                translate([-case_out_x - 1, -bottom_out_y - 1, board_top])
+                    cube([2 * case_out_x + 2, terminal_zone + pcb_front_extra + 1, bottom_h]);
             }
             // end walls shaped around the terminal rows (up to the bottom's
             // top edge; anything higher belongs to the lid)
@@ -950,6 +1043,67 @@ module top()
                     translate([l.x, l.y, l.z])
                         cylinder(d = led_bore_d + 2 * led_pipe_wall, h = bottom_h - l.z + eps);
             }
+            // jumper chimneys: frames around the plug seats (outside chamfered
+            // at 45 degrees so they print without support)
+            for (r = jw_open_list)
+                if (jw_plug_seat[1] > 0)
+                {
+                    f = jw_plug_seat[1] + jw_seat_wall;
+                    za = case_h - jw_plug_seat[0] - jw_plug_seat[1];
+                    hull()
+                    {
+                        translate([r[0] - f, r[2] - f, za])
+                            cube([r[1] - r[0] + 2 * f, r[3] - r[2] + 2 * f, bottom_h - za + eps]);
+                        translate([r[0] - jw_seat_wall, r[2] - jw_seat_wall, za - jw_plug_seat[1]])
+                            cube([r[1] - r[0] + 2 * jw_seat_wall, r[3] - r[2] + 2 * jw_seat_wall, eps]);
+                    }
+                }
+            // jumper chimneys
+            {
+                w = jw_wall;
+                // middle block: four walls; where a wall is over the top PCB
+                // it stops just above it, elsewhere it goes down to the board
+                mx0 = jw_middle[0];
+                mx1 = jw_middle[1];
+                my0 = jw_middle[2];
+                my1 = jw_middle[3];
+                ypcb = top_pcb_back_y + top_pcb_clearance;
+                zlo = board_top + jw_bottom_gap;
+                zpcb = top_pcb_z + top_pcb_clearance;
+                wf = jw_middle_front_wall;
+                if (jw_middle_window)
+                    difference()
+                    {
+                        translate([mx0 - w, my0 - wf, zlo])
+                            cube([mx1 - mx0 + 2 * w, my1 - my0 + w + wf, bottom_h - zlo + eps]);
+                        translate([mx0, my0, zlo - 1]) cube([mx1 - mx0, my1 - my0, bottom_h]);
+                        // above the top PCB
+                        translate([mx0 - w - 1, my0 - wf - 1, zlo - 1])
+                            cube([mx1 - mx0 + 2 * w + 2, ypcb - my0 + wf + 1, zpcb - zlo + 1]);
+                    }
+                // +V well: walls down to the board on the open side; on the red
+                // jumpers' side down to the floor, and the floor
+                v = jw_v_well;
+                fz = board_top + jw_v_floor[0];               // floor top
+                fx = jw_v_pin[0] - jw_v_floor[2];             // floor edge
+                if (jw_v_window)
+                {
+                    difference()
+                    {
+                        translate([v[0] - w, v[2] - w, board_top + jw_bottom_gap])
+                            cube([v[1] - v[0] + 2 * w, v[3] - v[2] + 2 * w,
+                                  bottom_h - board_top - jw_bottom_gap + eps]);
+                        translate([v[0], v[2], board_top]) cube([v[1] - v[0], v[3] - v[2], bottom_h]);
+                        // below the floor, the walls on the red jumpers' side are left
+                        // out up to the floor edge (or past the red jumpers, if wider)
+                        cx = max(fx, jw_red[1] + jw_red_clearance);
+                        translate([v[0] - w - 1, v[2] - w - 1, board_top])
+                            cube([cx - v[0] + w + 1, v[3] - v[2] + 2 * w + 2, fz - jw_v_floor[1] - board_top]);
+                    }
+                    translate([v[0] - eps, v[2] - eps, fz - jw_v_floor[1]])
+                        cube([fx - v[0] + eps, v[3] - v[2] + 2 * eps, jw_v_floor[1]]);
+                }
+            }
             // button stems under the tongue tips
             if (buttons)
                 for (b = button_pos)
@@ -1009,11 +1163,40 @@ module top()
                             text(button_labels[i], size = 2.5, halign = "center", valign = "top",
                                  font = "Liberation Sans:style=Bold");
         }
-        // light guide bores, through the lid and the full length of the tubes
+        // jumper windows, each with its plug seat
+        for (r = jw_open_list)
+        {
+            d0 = jw_plug_seat[0];
+            L = jw_plug_seat[1];
+            zb = case_h - d0 - 2 * L - 1;
+            window_slab(r, 0, zb, case_h + 1);
+            if (L > 0)
+            {
+                window_slab(r, L, case_h - d0, case_h + 1);
+                hull()
+                {
+                    window_slab(r, L, case_h - d0 - eps, case_h - d0);
+                    window_slab(r, 0, case_h - d0 - L - eps, case_h - d0 - L);
+                }
+            }
+        }
+        if (jw_v_window)
+        {
+            v = jw_v_well;
+            // labels left of the well, at the back (+12V) and front (+5V) pins
+            if (jw_v_label_depth > 0)
+                for (i = [0 : min(1, len(jw_v_labels) - 1)])
+                    translate([v[0] - jw_wall - 0.8,
+                               jw_v_pin[1] + (i == 0 ? 2.54 : -2.54), case_h - jw_v_label_depth])
+                        linear_extrude(jw_v_label_depth + 1)
+                            text(jw_v_labels[i], size = 2.2, halign = "right", valign = "center",
+                                 font = "Liberation Sans:style=Bold");
+        }
+        // light guide bores, the full length of the tubes, up to the skin
         if (led_pipes)
             for (l = led_pipe_list)
                 translate([l.x, l.y, l.z - 1])
-                    cylinder(d = led_bore_d, h = case_h - l.z + 2);
+                    cylinder(d = led_bore_d, h = case_h - l.z + 1 - led_skin + (led_skin > 0 ? 0 : 2));
         // keep-out around the top PCB's +X end: nothing of the lid below its
         // upper surface there (walls stand on it, like the rib)
         translate([-case_out_x - 1, top_pcb_front_y - top_pcb_clearance, -1])
@@ -1021,6 +1204,74 @@ module top()
                   lid_rib_y - top_pcb_front_y + top_pcb_clearance,
                   top_pcb_z + lid_rib_gap + 1]);
     }
+}
+
+// Slab over window r = [X from, X to, Y from, Y to], `o` bigger per side,
+// between two heights, with rounded corners (concentric with the window's)
+module window_slab(r, o, z0, z1)
+{
+    cr = max(jw_corner_r + o, 0.01);
+    translate([0, 0, z0])
+        linear_extrude(z1 - z0)
+            hull()
+                for (x = [r[0] - o + cr, r[1] + o - cr])
+                    for (y = [r[2] - o + cr, r[3] + o - cr])
+                        translate([x, y]) circle(r = cr, $fn = 48);
+}
+
+// ---------------------------------------------------------------------
+//  TPU plug for a jumper window (assembled position)
+//  r = window [X from, X to, Y from, Y to], skirt = length below the lip
+// ---------------------------------------------------------------------
+module plug(r, skirt)
+{
+    module slab(o, z0, z1)
+    {
+        window_slab(r, o, z0, z1);
+    }
+    L  = jw_plug_seat[1];
+    zs = case_h - jw_plug_seat[0];          // top of the 45-degree lip
+    zl = zs - L;                            // bottom of the lip
+    difference()
+    {
+        union()
+        {
+            // flush top; the taper lies on the lip, so the top stays flush
+            hull()
+            {
+                slab(L - plug_gap, zs - plug_gap, case_h - plug_edge_chamfer);
+                slab(L - plug_gap - plug_edge_chamfer, case_h - eps, case_h);
+            }
+            hull()
+            {
+                slab(L - plug_gap, zs - plug_gap - eps, zs - plug_gap);
+                slab(plug_grip, zl + plug_grip, zl + plug_grip + eps);
+            }
+            // skirt
+            slab(plug_grip, zl - skirt, zl + plug_grip + eps);
+        }
+        // hollow inside the skirt
+        slab(plug_grip - plug_skirt_wall, zl - skirt - 1, case_h - plug_top);
+        // lifting notches in both X ends
+        if (plug_notch[1] > 0)
+        {
+            nr = (pow(plug_notch[0] / 2, 2) + pow(plug_notch[1], 2)) / (2 * plug_notch[1]);
+            for (x = [r[0] - L + plug_gap + plug_notch[1] - nr,
+                      r[1] + L - plug_gap - plug_notch[1] + nr])
+                translate([x, (r[2] + r[3]) / 2, zl])
+                    cylinder(r = nr, h = case_h - zl + 1);
+        }
+    }
+}
+
+module plug_middle()
+{
+    plug([jw_middle[0], jw_middle[1], jw_middle[2], jw_middle[3]], plug_skirt[0]);
+}
+
+module plug_v()
+{
+    plug(jw_v_well, plug_skirt[1]);
 }
 
 // ---------------------------------------------------------------------
@@ -1044,11 +1295,20 @@ else if (part == "top")
 else if (part == "din_mount")
     // flat case-side face on the bed, jaws up
     translate([0, 0, T]) rotate([180, 0, 0]) mount();
+else if (part == "plug_middle")
+    // flush top on the bed, skirt up
+    translate([(jw_middle[0] + jw_middle[1]) / 2, -(jw_middle[2] + jw_middle[3]) / 2, case_h])
+        rotate([0, 180, 0]) plug_middle();
+else if (part == "plug_v")
+    translate([(jw_v_well[0] + jw_v_well[1]) / 2, -(jw_v_well[2] + jw_v_well[3]) / 2, case_h])
+        rotate([0, 180, 0]) plug_v();
 else
 {
     color("SteelBlue") bottom();
     color("Orange", 0.8) top();
     color("LightGreen") din_mount_assembled();
+    if (jw_middle_window) color("DimGray") plug_middle();
+    if (jw_v_window) color("DimGray") plug_v();
 }
 
 // Info
